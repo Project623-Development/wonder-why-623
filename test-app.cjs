@@ -1,0 +1,40 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const html=fs.readFileSync(path.join(__dirname,'index.html'),'utf8');
+const source=html.match(/<script>([\s\S]*?)<\/script>/)[1];
+const end=source.indexOf(';\nconst $=');const data=vm.runInNewContext(source.slice(0,end)+'; QUESTIONS');
+assert.equal(data.length,10000);
+assert.equal(new Set(data.map(q=>q.id)).size,10000);
+assert.equal(new Set(data.map(q=>q.question.toLowerCase())).size,10000);
+assert.equal(new Set(data.map(q=>q.topic)).size,20);
+assert(data.every(q=>q.explanation&&q.followup&&q.followupAnswer));
+assert.equal(data.filter(q=>q.furtherReading).length,13);
+assert.equal(new Set(data.map(q=>q.followup.toLowerCase())).size,10000);
+assert.equal(data.filter(q=>q.kind==='scenario-based inquiry').length,9820);
+assert.equal(new Set(data.filter(q=>q.kind==='scenario-based inquiry').map(q=>q.theme)).size,100);
+class El{constructor(){this.value='';this.hidden=false;this.textContent='';this.children=[];this.attrs={};this.disabled=false;}append(...c){this.children.push(...c)}replaceChildren(){this.children=[]}setAttribute(k,v){this.attrs[k]=v}removeAttribute(k){delete this.attrs[k]}scrollIntoView(){}}
+const storage=new Map();
+function launch(){
+  const elements=new Map();const get=id=>{if(!elements.has(id))elements.set(id,new El());return elements.get(id)};
+  const dom={getElementById:get,createElement:()=>new El(),createTextNode:s=>s};
+  const context={document:dom,localStorage:{getItem:k=>storage.has(k)?storage.get(k):null,setItem:(k,v)=>storage.set(k,v)},navigator:{},location:{protocol:'file:'}};
+  vm.createContext(context);vm.runInContext(source,context);return get;
+}
+let get=launch();
+assert.equal(get('count').textContent,'10,000 questions');
+assert(get('answerPanel').hidden);
+get('reveal').onclick();assert(!get('answerPanel').hidden);assert.equal(JSON.parse(storage.get('ww623-visited')).length,1);
+assert(!get('sourceLink').hidden);assert.match(get('sourceLink').href,/^https:\/\/science.nasa.gov/);
+assert(get('deeper').hidden);get('revealFollow').onclick();assert(!get('deeper').hidden);assert.equal(get('followAnswer').textContent,data[0].followupAnswer);get('revealFollow').onclick();assert(get('deeper').hidden);
+get('favorite').onclick();assert.equal(get('favorite').textContent,'★ Saved');get('saved').onclick();assert.equal(get('position').textContent,'1 of 1');
+get('reveal').onclick();get('thinking').value='Try a camera';get('saveNote').onclick();assert.equal(JSON.parse(storage.get('ww623-notes'))['WW-00001'],'Try a camera');
+get('history').onclick();assert.equal(get('position').textContent,'1 of 1');
+get('unseen').onclick();assert.equal(get('position').textContent,'1 of 9999');get('reveal').onclick();get('next').onclick();assert.equal(get('position').textContent,'1 of 9998');
+get('explore').onclick();get('topic').value='AI & Computing';get('topic').onchange();assert.equal(get('position').textContent,'1 of 504');assert.equal(get('results').children.length,24);const first=get('results').children[0].children[1];get('nextPage').onclick();assert.notEqual(get('results').children[0].children[1],first);get('prevPage').onclick();assert.equal(get('results').children[0].children[1],first);get('theme').value='Algorithms and efficiency';get('theme').onchange();assert.equal(get('position').textContent,'1 of 90');get('lens').value='Measurement';get('lens').onchange();assert.equal(get('position').textContent,'1 of 9');get('theme').value='';get('lens').value='';get('lens').onchange();
+const q=get('question').textContent;get('random').onclick();assert.notEqual(get('question').textContent,q);
+get('search').value='digital photos';get('search').oninput();assert.match(get('question').textContent,/digital photos/);
+get('search').value='zzzzzzz';get('search').oninput();assert(get('card').hidden);
+get('daily').onclick();const daily=get('question').textContent;assert(!get('card').hidden);get('daily').onclick();assert.equal(get('question').textContent,daily);assert.match(get('notice').textContent,/Daily Wonder/);
+get('ownQuestion').value='Why do leaves turn?';get('journalForm').onsubmit({preventDefault(){}});assert.equal(JSON.parse(storage.get('ww623-journal'))[0].text,'Why do leaves turn?');
+get=launch();get('saved').onclick();get('reveal').onclick();assert.equal(get('thinking').value,'Try a camera');assert.equal(get('journalList').children.length,1);
+get('journalList').children[0].children[1].onclick();assert.equal(JSON.parse(storage.get('ww623-journal')).length,0);
+console.log('PASS: 10,000 records; embedded data; sources; explanations; deeper answers; favorites; history; unexplored; filter; random; search; daily selection; journal and persistence. Mock DOM only.');
