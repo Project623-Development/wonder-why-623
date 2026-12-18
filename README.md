@@ -20,3 +20,6 @@ Earlier versions v0.1 and v0.2 remain untouched. This is a separate development 
 
 ## Wonder Explorers v1.2
 Approved original cartoon explorer artwork, animated sparkle effects (reduced-motion preference honored), all 20 topic illustrations on selectors and question cards, browser text-to-speech for questions, explanations, follow-ups and deeper answers, one discovery star per unique explored question, and a curated 24-question Little Explorer mode with shorter explanations. Full 10,000 main question bank and existing local progress remain intact. Speech voice and availability depend on the device, and the full bank has not been individually reviewed for early-childhood level.
+
+## Galaxy v1.3
+Approved Bruno and Rockie magnifying-glass icon installed across PWA icon sizes. New starry blue-purple galaxy backdrop and high-contrast navy/gold reading panels on all views. Question data, topic art, read-aloud and local storage unchanged.
