@@ -16,7 +16,7 @@ const storage=new Map();
 function launch(){
   const elements=new Map();const get=id=>{if(!elements.has(id))elements.set(id,new El());return elements.get(id)};
   const dom={getElementById:get,createElement:()=>new El(),createTextNode:s=>s};
-  const context={document:dom,localStorage:{getItem:k=>storage.has(k)?storage.get(k):null,setItem:(k,v)=>storage.set(k,v)},navigator:{},location:{protocol:'file:'}};
+  const context={document:dom,localStorage:{getItem:k=>storage.has(k)?storage.get(k):null,setItem:(k,v)=>storage.set(k,v)},navigator:{},location:{protocol:'file:'},SpeechSynthesisUtterance:class{constructor(text){this.text=text}},speechSynthesis:{cancel(){},speak(u){storage.set('spoken',u.text)}}};
   vm.createContext(context);vm.runInContext(source,context);return get;
 }
 let get=launch();
@@ -37,4 +37,15 @@ get('daily').onclick();const daily=get('question').textContent;assert(!get('card
 get('ownQuestion').value='Why do leaves turn?';get('journalForm').onsubmit({preventDefault(){}});assert.equal(JSON.parse(storage.get('ww623-journal'))[0].text,'Why do leaves turn?');
 get=launch();get('saved').onclick();get('reveal').onclick();assert.equal(get('thinking').value,'Try a camera');assert.equal(get('journalList').children.length,1);
 get('journalList').children[0].children[1].onclick();assert.equal(JSON.parse(storage.get('ww623-journal')).length,0);
+get=launch();
+const ordered=[...new Set(data.map(q=>q.topic))];
+assert.equal(get('worlds').children.length,20);
+get('worlds').children.forEach((tile,i)=>{assert.equal(tile.attrs['aria-label'],ordered[i]);assert.equal(tile.children[0].attrs.style,'background-position:'+((i%4)*100/3)+'% '+Math.floor(i/4)*25+'%');});
+for(let i=0;i<20;i++){get('worlds').children[i].onclick();assert.equal(get('category').textContent,ordered[i]);assert.equal(get('questionArt').attrs.style,'background-position:'+((i%4)*100/3)+'% '+Math.floor(i/4)*25+'%');}
+get('startExplore').onclick();assert.equal(get('position').textContent,'1 of 10000');
+get('speakQuestion').onclick();assert.equal(storage.get('spoken'),get('question').textContent);get('speakQuestion').onclick();assert.match(get('speakQuestion').textContent,/Read question/);
+get('reveal').onclick();get('speakAnswer').onclick();assert.equal(storage.get('spoken'),get('answer').textContent);get('speakFollow').onclick();assert.equal(storage.get('spoken'),get('followup').textContent);get('revealFollow').onclick();get('speakDeeper').onclick();assert.equal(storage.get('spoken'),get('followAnswer').textContent);
+get('easyMode').onclick();assert.equal(get('position').textContent,'1 of 24');assert.match(get('answer').textContent,/spaceship and the astronauts/);get('easyMode').onclick();assert.equal(get('position').textContent,'1 of 10000');
+assert(fs.existsSync(path.join(__dirname,'topic-art.webp')));assert(fs.existsSync(path.join(__dirname,'wonder-explorers.webp')));
+console.log('PASS: 20 illustrated world mappings, all question art, read-aloud dispatch for all 4 text fields, Little Explorer and full library modes.');
 console.log('PASS: 10,000 records; embedded data; sources; explanations; deeper answers; favorites; history; unexplored; filter; random; search; daily selection; journal and persistence. Mock DOM only.');

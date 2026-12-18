@@ -17,3 +17,6 @@ Open the standalone HTML with a suitable browser, or host this folder on a stati
 The optimized self-contained index.html reconstructs the identical validated question bank from compact, embedded profile data at page load. The original full question record JSON and generator remain preserved in the previous development archive. The verification compared all 10,000 reconstructed records against the previous version.
 
 Earlier versions v0.1 and v0.2 remain untouched. This is a separate development release; it is not an owner-approved canonical baseline.
+
+## Wonder Explorers v1.2
+Approved original cartoon explorer artwork, animated sparkle effects (reduced-motion preference honored), all 20 topic illustrations on selectors and question cards, browser text-to-speech for questions, explanations, follow-ups and deeper answers, one discovery star per unique explored question, and a curated 24-question Little Explorer mode with shorter explanations. Full 10,000 main question bank and existing local progress remain intact. Speech voice and availability depend on the device, and the full bank has not been individually reviewed for early-childhood level.
